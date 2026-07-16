@@ -4,59 +4,152 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Joshua Coleman — Software &amp; Systems Engineer</title>
-  <meta name="description" content="Software and systems engineer. Local AI infrastructure and game engine work in progress.">
+  <meta name="description" content="Full-stack and systems engineer. Sole engineer on a production algorithmic trading platform for ~17 months — application through hardware. Now building locally-run AI systems and simulation architecture.">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 
-  <header class="site-head">
-    <div class="wrap">
-      <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
-    </div>
-  </header>
+  <header class="site-head"><div class="wrap">
+    <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
+    <nav class="nav" aria-label="Primary"><a href="/" aria-current="page">Home</a><a href="/tradesniper/">TradeSniper</a><a href="/projects/">Projects</a><a href="/studies/">Studies</a><a href="/about/">About</a></nav>
+  </div></header>
 
   <main class="wrap reveal">
 
+    <!-- ============ HERO ============ -->
     <p class="eyebrow">Software &amp; Systems Engineer</p>
     <h1>Joshua Coleman</h1>
     <p class="lede">
-      Building locally-run AI infrastructure and a custom simulation
-      architecture in Godot. More publishing here as the work matures.
+      Full-stack &amp; systems engineer. Sole engineer on a production algorithmic
+      crypto-trading platform for ~17 months — application, ML signals, infrastructure,
+      and the hardware it shipped on. Now focused on locally-run AI systems and
+      simulation architecture.
     </p>
 
-    <h2>Coming soon</h2>
-    <div class="entries">
+    <hr class="rule">
 
-      <div class="entry">
-        <p class="entry-meta">Local AI Assistant · Multipass Architecture</p>
-        <p class="entry-title">House Brownie</p>
-        <p class="entry-desc">
-          A local AI assistant exploring whether multipass orchestration can let
-          a privacy-respecting local LLM approach the usability of cloud API
-          models — multimodal, with family data that never leaves the house.
-        </p>
+    <!-- ============ DELIVERED WORK ============ -->
+    <section aria-labelledby="delivered">
+      <p class="eyebrow">Delivered work</p>
+      <h2 id="delivered">TradeSniper</h2>
+      <p class="lede" style="max-width:62ch">
+        For roughly <strong>17 months I was the sole engineer</strong> on TradeSniper — a
+        production algorithmic crypto-trading platform — carrying it single-handedly from a
+        single-exchange utility through three ground-up architectural generations into a
+        multi-exchange automated system. One engagement, a scope normally split across a
+        whole engineering team. The pieces I owned end to end:
+      </p>
+
+      <ul class="caps">
+        <li>
+          <p class="cap-name">Full-stack application</p>
+          <p class="cap-blurb">Designed and built the platform front to back — React UI, Python/Flask
+          back end — around a ports-and-adapters exchange layer, so each new exchange plugs in as an
+          adapter against a stable internal contract without touching the engine core.</p>
+          <p class="cap-tech">React · Python / Flask · SQLite / Parquet · TradingView charts · CCXT / Blofin</p>
+        </li>
+        <li>
+          <p class="cap-name">Quant &amp; ML signal system</p>
+          <p class="cap-blurb">Developed the platform's original quantitative signal — its core intellectual
+          product — in production generating profitable manual-entry signals for live users, plus a
+          machine-learning entry-logic system I was building toward automated entry.</p>
+          <p class="cap-tech">original algorithm · ML entry logic · backtest-vs-live discipline</p>
+        </li>
+        <li>
+          <p class="cap-name">Server &amp; infrastructure</p>
+          <p class="cap-blurb">Ran production infrastructure across multiple VPS domains: a Stripe
+          integration that auto-linked payment transactions to customer accounts by email — with an admin
+          path to hand-link the ones that didn't match — plus a custom authentication and account-management
+          backend, a signal-rebroadcast relay, and platform security.</p>
+          <p class="cap-tech">multi-domain VPS · Stripe · custom auth · DevOps</p>
+        </li>
+        <li>
+          <p class="cap-name">Communications platform</p>
+          <p class="cap-blurb">Stood up and maintained a self-hosted Matrix / Cinny communications platform
+          with custom logic and authentication — built and migrated end to end.</p>
+          <p class="cap-tech">self-hosted Matrix / Cinny · custom auth</p>
+        </li>
+        <li>
+          <p class="cap-name">Integration &amp; hardware</p>
+          <p class="cap-blurb">Built and provisioned a fleet of turnkey Lubuntu mini-PC units — and
+          reverse-engineered the vendor's front-panel display utility with Ghidra (a license-permitted
+          decompile) to drive custom live data on hardware that wasn't meant to be programmable.</p>
+          <p class="cap-tech">Lubuntu mini-PC fleet · Ghidra</p>
+        </li>
+        <li>
+          <p class="cap-name">Support &amp; customer ops</p>
+          <p class="cap-blurb">Sole technical point of contact for the platform and adjacent services, with
+          white-glove support for high-tier customers — backed by a support-operations console (ticketing,
+          billing, moderation, tier/room management) I built from scratch.</p>
+          <p class="cap-tech">custom support console · ticketing / billing / moderation</p>
+        </li>
+      </ul>
+
+      <a class="more" href="/tradesniper/">Read the full case study&nbsp;→</a>
+    </section>
+
+    <!-- ============ PROJECTS (ongoing builds) ============ -->
+    <section aria-labelledby="projects">
+      <p class="eyebrow">Projects</p>
+      <h2 id="projects">Ongoing builds</h2>
+      <p class="lede" style="max-width:60ch">
+        Systems I&rsquo;m building on my own — hubs that grow as the work does. How I
+        design under hard constraints and reduce many apparent systems to one primitive.
+      </p>
+
+      <div class="entries">
+        <a class="entry" href="/projects/brownie/">
+          <p class="entry-meta">AI / LLM · Design-around-limits</p>
+          <p class="entry-title">House Brownie</p>
+          <p class="entry-desc">A privacy-respecting local AI assistant — testing whether multipass
+          orchestration can let a small, CPU-only on-device model approach cloud-API usability, with
+          family data that never leaves the house.</p>
+        </a>
+        <a class="entry" href="/projects/void/">
+          <p class="entry-meta">Sim-engine · Design-around-limits + Integrate</p>
+          <p class="entry-title">VOID</p>
+          <p class="entry-desc">An authoring system for simulation games — one typed-graph primitive, nine
+          behavior verbs, and the custom Godot editor tooling that builds worlds as data instead of code.</p>
+        </a>
       </div>
 
-      <div class="entry">
-        <p class="entry-meta">Simulation Architecture · Godot</p>
-        <p class="entry-title">VOID</p>
-        <p class="entry-desc">
-          A custom simulation architecture in Godot with inbuilt dev tools,
-          built on a typed weighted-graph substrate — observer-resolved detail,
-          navmesh-free pathfinding, Dwarf-Fortress depth on modest hardware.
-        </p>
+      <a class="more" href="/projects/">All projects&nbsp;→</a>
+    </section>
+
+    <!-- ============ STUDIES (one-off demonstrations) ============ -->
+    <section aria-labelledby="studies">
+      <p class="eyebrow">Studies</p>
+      <h2 id="studies">One-off demonstrations</h2>
+      <p class="lede" style="max-width:60ch">
+        Single finished pieces, each showing one capability on a real thing — turning a
+        vague vision into a buildable spec, or reverse-engineering a broken system from
+        its output alone.
+      </p>
+
+      <div class="entries">
+        <a class="entry" href="/studies/ranch-sim/">
+          <p class="entry-meta">Game design · Idea → buildable spec</p>
+          <p class="entry-title">Ranch-Sim</p>
+          <p class="entry-desc">A collaborator&rsquo;s fuzzy horse-sim vision turned into a buildable
+          spec across feedback rounds — the interview-to-spec method, shown in full.</p>
+        </a>
+        <a class="entry" href="/studies/machine-pidgin/">
+          <p class="entry-meta">AI / LLM · Decode</p>
+          <p class="entry-title">Machine Pidgin</p>
+          <p class="entry-desc">Forensic decoding of a broken five-stage AI translation pipeline —
+          reconstructing where it fails from the corrupted output alone.</p>
+        </a>
       </div>
 
-    </div>
+      <a class="more" href="/studies/">All studies&nbsp;→</a>
+    </section>
 
   </main>
 
-  <footer class="site-foot">
-    <div class="wrap">
-      <span>Joshua Coleman</span>
-      <span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span>
-    </div>
-  </footer>
+  <footer class="site-foot"><div class="wrap">
+    <span>Joshua Coleman</span>
+    <span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span>
+  </div></footer>
 
 </body>
 </html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TradeSniper — Joshua Coleman</title>
+  <meta name="description" content="Sole engineer on a production algorithmic crypto-trading platform for ~17 months — application, quant/ML, infrastructure, hardware, and support, end to end.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header class="site-head"><div class="wrap">
+    <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
+    <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/tradesniper/" aria-current="page">TradeSniper</a><a href="/projects/">Projects</a><a href="/studies/">Studies</a><a href="/about/">About</a></nav>
+  </div></header>
+
+  <main class="wrap reveal">
+
+    <p class="eyebrow">Delivered work</p>
+    <h1>TradeSniper</h1>
+    <p class="lede">
+      Sole engineer on a production algorithmic crypto-trading platform for ~17 months —
+      application, quantitative and ML signal research, server and communications
+      infrastructure, custom hardware provisioning, and direct customer support, end to
+      end. A scope normally distributed across a multi-person engineering team.
+    </p>
+
+    <p class="tags">
+      <span class="tag">Decode</span>
+      <span class="tag">Idea → plan</span>
+      <span class="tag">Design around limits</span>
+      <span class="tag">Integrate</span>
+      <span class="tag">Trading / finance</span>
+    </p>
+
+    <figure class="shot">
+      <img src="images/autotrade.png" alt="TradeSniper autotrade configuration interface: live candlestick chart with an entry/exit logic panel and signal detail readout">
+      <figcaption>TradeSniper v3.6.3 — autotrade configuration interface.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2>Three architectural generations</h2>
+      <p>
+        The platform grew from a single-exchange utility into a multi-exchange automated
+        system. Each stage was a deliberate re-architecture to match expanding scope — not
+        incremental patching.
+      </p>
+      <p>
+        <b>Origin — a position-management utility.</b> Active position monitoring and order
+        management with capability beyond native exchange functionality: orders outside the
+        exchange's limit-order window, automated trailing stop-loss. Built on the Godot
+        engine for a high-fidelity custom UI.
+      </p>
+      <p>
+        <b>Expansion — a runtime pivot.</b> As scope grew to automated, multi-exchange
+        trading, I identified that a game-engine runtime was unsuited to compute-bound
+        backend work and re-platformed the backend to Python — a deliberate trade of UI
+        fidelity for computational headroom.
+      </p>
+      <p>
+        <b>Maturity — a ground-up rebuild.</b> Re-architected the engine around clean
+        separation of concerns and a ports-and-adapters exchange layer, so new exchanges
+        integrate against a stable internal contract without touching the core. Moved the
+        interface to a browser/Flask delivery model for maintainability and reach.
+      </p>
+      <p>
+        <b>Quantitative delivery.</b> Developed the platform's core quantitative signal —
+        in production, generating profitable manual-entry signals for live users, with an
+        automated entry layer (state-machine / ML) in development when my engagement ended. Kept a disciplined
+        separation between backtested and live-validated performance: a strategy advances to
+        production only on live validation, never on backtest results alone.
+      </p>
+
+      <div class="note">
+        <b>Decode, in passing:</b> the deployment units' front-panel displays aren't
+        natively programmable. To drive custom live data on them I decompiled the vendor's
+        bundled display utility with Ghidra — a decompilation its license expressly
+        permits — rather than reverse-engineering the firmware directly.
+      </div>
+
+      <h2>The whole stack, one owner</h2>
+      <p>
+        Alongside the platform I owned the entire supporting stack as sole responsible
+        party: a Stripe integration that automatically linked payment records to user
+        accounts by email, with an admin path to hand-link the accounts that didn't
+        auto-match; custom authentication and account-management backends; VPS security and
+        operations; a self-hosted Matrix/Cinny communications platform built and migrated
+        end to end; and a fleet of turnkey Linux mini-PC deployment units.
+      </p>
+
+    </div>
+
+    <div class="callout">
+      <p>
+        <strong>The full delivery record</strong> — six capability areas with interface
+        screenshots — is available on request.
+        <a href="mailto:josh@colemanok.com?subject=TradeSniper%20delivery%20record">Request the dossier&nbsp;→</a>
+      </p>
+    </div>
+
+  </main>
+
+  <footer class="site-foot"><div class="wrap"><span>Joshua Coleman</span><span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span></div></footer>
+</body>
+</html>

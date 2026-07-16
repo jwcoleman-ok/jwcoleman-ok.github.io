@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects — Joshua Coleman</title>
+  <meta name="description" content="Built systems — engines, frameworks, and tooling, in any medium.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ============ HEADER (same on every page) ============ -->
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
+      <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/tradesniper/">TradeSniper</a><a href="/projects/" aria-current="page">Projects</a><a href="/studies/">Studies</a><a href="/about/">About</a></nav>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============
+       Projects landing — ongoing builds (hubs that accumulate sub-docs as the work
+       grows). Duplicate an <a class="entry"> block per project. -->
+
+  <main class="wrap reveal">
+
+    <p class="eyebrow">Projects</p>
+    <h1>Things I&rsquo;m building.</h1>
+    <p class="lede">
+      Systems I&rsquo;m building on my own — hubs that grow as the work does. The
+      shape of the thinking is the same across them: reduce many apparent systems to
+      one primitive, and design hard against real constraints.
+    </p>
+
+    <div class="entries">
+
+      <!-- ENTRY TEMPLATE — duplicate this <a> block per project.
+           Internal link (default): href="/projects/<slug>/" for projects with
+           detail pages on this site.
+           External link: href="https://..." target="_blank" rel="noopener"
+           for projects that live entirely in their own repo. -->
+      <a class="entry" href="/projects/void/">
+        <p class="entry-meta">Godot authoring system · In Development</p>
+        <p class="entry-title">VOID</p>
+        <p class="entry-desc">
+          An authoring system for simulation games — one typed-graph primitive, nine
+          behavior verbs, and the custom Godot editor tooling (a compiled C++
+          GDExtension) that builds worlds as data instead of code. The game is the
+          showpiece; the tools are the product.
+        </p>
+      </a>
+
+      <a class="entry" href="/projects/brownie/">
+        <p class="entry-meta">AI / LLM · Design-around-limits · In Development</p>
+        <p class="entry-title">House Brownie</p>
+        <p class="entry-desc">
+          A privacy-respecting local AI assistant — testing whether multipass
+          orchestration can let a small, CPU-only on-device model approach
+          cloud-API usability, with family data that never leaves the house.
+        </p>
+      </a>
+
+      <!-- Add more here. -->
+
+    </div>
+  </main>
+
+  <!-- ============ FOOTER (same on every page) ============ -->
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>Joshua Coleman</span>
+      <span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

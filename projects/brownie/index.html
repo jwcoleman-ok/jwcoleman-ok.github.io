@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House Brownie — Joshua Coleman</title>
+  <meta name="description" content="A local-first household assistant built on one bet: that multipass orchestration can buy back what small, local, CPU-only models give up.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
+      <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/tradesniper/">TradeSniper</a><a href="/projects/" aria-current="page">Projects</a><a href="/studies/">Studies</a><a href="/about/">About</a></nav>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============
+       Project detail page for House Brownie. FRAMING A (chosen 2026-07-15):
+       present as a design + architecture project — the durable theses are the
+       draw, the GPU build is PRIOR proof, the CPU retool is IN PROGRESS, and the
+       thinking-loop / research-membrane material is roadmap, explicitly labelled,
+       never presented as current capability.
+       Source material (see brownie/):
+         - brownie/CLAUDE.md, brownie/STATUS.md (STATUS is Feb-25, pre-retool — stale)
+         - brownie/RETOOL_MODELS.md (Jun-25 CPU model + seam decisions — current)
+         - brownie/CPU_LLM_PLAN.md (option space for CPU inference)
+         - brownie/brownie-substrate-architecture.md (full architecture spec)
+       Each household's Brownie is private (family data); the architecture and
+       code are public. Keep that split in the copy.
+       Upgrade path to a live "runs on a laptop" demo: brownie/PATH_TO_LIVE_DEMO.md -->
+  <main class="wrap reveal">
+
+    <p class="eyebrow">Project · Local-first AI · Multipass orchestration</p>
+    <h1>House Brownie</h1>
+    <p class="lede">
+      A local-first household assistant built on one bet: that orchestration can
+      buy back what small local models give up. Tokens are cheap and context is
+      scarce, so Brownie trades a single large call for many small, tightly-framed
+      ones. It was prototyped on a 32&nbsp;GB desktop GPU — then, after a laptop
+      GPU died to sustained inference load, retooled to run CPU-only on an ordinary
+      machine, with the discrete GPU kernel-caged so the inference path can&rsquo;t
+      reach the hardware that killed the last one.
+    </p>
+
+    <p class="tags">
+      <span class="tag">Design around limits</span>
+      <span class="tag">Orchestration</span>
+      <span class="tag">Local-first AI</span>
+      <span class="tag">Systems</span>
+    </p>
+
+    <div class="prose">
+
+      <h2>The bet</h2>
+      <p>
+        No single call tries to do everything. A complex request is decomposed
+        into independent sub-problems, each researched in its own fresh context
+        window with purpose-built framing, then synthesized and critiqued.
+        Twenty 5k-token calls beat one 100k-token call: each slice gets the whole
+        budget devoted to it, and reasoning that never needed to coexist never
+        has to. Orchestration architecture substitutes for context size — exactly
+        the trade you want when the model is small and the window is tight.
+      </p>
+
+      <h2>Why it runs on a potato now</h2>
+      <p>
+        The first working version ran a 32B model on a 32&nbsp;GB desktop GPU:
+        streaming chat, a tool-use loop, single-GPU image generation with a
+        load/unload swap. It proved the substrate end to end. It also confirmed
+        the obvious — consumer laptops do not survive sustained GPU inference — so
+        Brownie retooled.
+      </p>
+      <p>
+        The model now runs as a separate, CPU-only, kernel-caged
+        <code>llama-server</code> process: pinned to efficiency cores under a hard
+        CPU-time quota, behind a thermal watchdog that pauses inference before the
+        package gets warm. The application talks to it only over an HTTP seam.
+        <b>Build against the seam, not the model</b> — swapping today&rsquo;s caged
+        laptop worker for a ventilated LAN box later is a one-URL change, not a
+        rewrite. The retool made the original thesis matter <em>more</em>, not
+        less: a 4B model in an 8K window needs multipass orchestration to punch
+        above its weight far more than a 32B model ever did.
+      </p>
+
+      <h2>The substrate</h2>
+      <p>
+        <b>Framing files.</b> Role, constraint, domain, and output-format files,
+        concatenated per call. Every token the model spends orienting itself is a
+        token it isn&rsquo;t spending thinking; framing files pay that tax up
+        front. Unfamiliar domains get drafted by the system itself and refined
+        over use.
+      </p>
+      <p>
+        <b>Versioned-summary compression.</b> Long-running investigations keep a
+        versioned summary chain on disk; each new finding recompresses the state
+        to about 500 tokens. Because lossy compression compounds, every third
+        version is drift-checked against an earlier checkpoint — <em>what was in
+        the old summary that&rsquo;s missing or contradicted in the new one?</em> —
+        a bounded search for what fell out, before it fossilizes.
+      </p>
+      <p>
+        <b>Files are the interface.</b> Everything is plaintext on disk: framing,
+        memory, logs, decisions. The filesystem is the audit trail, the memory,
+        and eventually the personality. Continuity is architectural, not
+        model-native — a brain/nervous-system split, not a bigger prompt.
+      </p>
+
+      <h2>What&rsquo;s built and runs today</h2>
+      <p>
+        The application layer, model-agnostic behind the seam:
+      </p>
+      <ul>
+        <li>Flask + WebSocket chat with streaming responses and history persisted
+          to SQLite (WAL).</li>
+        <li>The model seam — an OpenAI-compatible HTTP client to the caged worker;
+          no weights loaded in-process.</li>
+        <li>A tool-use loop over a sandboxed tool set: scoped file I/O, shell with
+          a blocklist, Python execution, RAG query.</li>
+        <li>ChromaDB wired for vector memory; per-user login for a household.</li>
+      </ul>
+      <p>
+        <b>In progress:</b> standing up the caged CPU worker (Qwen3-4B) as the
+        live backend behind the seam. The GPU prototype already proved the full
+        stack, image generation included; the CPU version is the honest,
+        hardware-safe successor.
+      </p>
+
+      <div class="note">
+        <b>Designed, not built</b> — roadmap, listed as intent, not capability:
+        <ul>
+          <li>the multi-stage pipeline as an automatic router (today&rsquo;s chat
+            is single-pass);</li>
+          <li>RAG ingestion — the store is wired, but nothing populates it yet;</li>
+          <li>the reflective thinking loop — an overnight compute budget spent on
+            self-directed research, memory maintenance, and pattern synthesis,
+            with no immediate deliverable;</li>
+          <li>the research membrane — a separate, stateless, whitelisted agent that
+            is the only thing allowed to touch the internet.</li>
+        </ul>
+        The next milestone is narrower and concrete: the caged 4B answering real
+        household questions over the seam, on a laptop, with nothing phoning home.
+        That &ldquo;runs on an ordinary machine&rdquo; demo is a strict upgrade to
+        this page, grafted on when it&rsquo;s true.
+      </div>
+
+      <h2>Status &amp; access</h2>
+      <p>
+        Each household&rsquo;s Brownie is private — the family&rsquo;s data never
+        leaves the house; that is the point of local-first. The architecture and
+        the code are shareable.
+      </p>
+
+    </div>
+
+    <!-- HIDDEN 2026-07-15 — spec/repo not yet set up to hand out. Restore this
+         callout once the architecture doc + repository are actually shareable.
+    <div class="callout">
+      <p>
+        <strong>Architecture spec and code</strong> — the full substrate document
+        and the repository — are available on request.
+        <a href="mailto:josh@colemanok.com?subject=House%20Brownie%20architecture">Ask for the write-up&nbsp;→</a>
+      </p>
+    </div>
+    -->
+
+    <hr class="rule">
+    <p><a href="/projects/">&larr; All projects</a></p>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>Joshua Coleman</span>
+      <span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

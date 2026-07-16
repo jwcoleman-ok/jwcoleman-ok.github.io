@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine Pidgin — Joshua Coleman</title>
+  <meta name="description" content="Reverse-engineering a five-stage AI translation pipeline from its corrupted output alone — a working decoder, a failure taxonomy, and where each stage breaks.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-head"><div class="wrap">
+    <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
+    <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/tradesniper/">TradeSniper</a><a href="/projects/">Projects</a><a href="/studies/" aria-current="page">Studies</a><a href="/about/">About</a></nav>
+  </div></header>
+
+  <main class="wrap reveal">
+    <p class="eyebrow">Standalone · AI-systems forensics</p>
+    <h1>Machine Pidgin</h1>
+
+    <!-- LEAD-IN: nontechnical summary for decoder-absent readers (the loud frame).
+         The dry technical document follows below. -->
+    <p class="lede" style="max-width:64ch">
+      An AI-generated manga-recap video — twelve and a half hours of it — narrated
+      itself into nonsense. Armor became <em>blindage</em>; a count became <em>the
+      condi</em>; a woman&rsquo;s reasoning became <em>the female logic</em>.
+      Instead of laughing it off, I treated the garbage as evidence. From the
+      corrupted output alone — no source code, no access to the tools that made it —
+      I reconstructed the five-stage AI pipeline behind the video, built a working
+      decoder for its private dialect, and pinned down which stage introduces each
+      kind of failure. The short version of the skill: <strong>I find why a
+      multi-stage AI system quietly produces garbage, working backward from the
+      garbage.</strong>
+    </p>
+
+    <hr class="rule">
+
+    <div class="prose">
+
+      <p class="eyebrow" style="color:var(--ink-faint)">The full analysis</p>
+
+      <h2>Document purpose</h2>
+      <p>
+        This is a real-time linguistic analysis conducted over a twelve-hour
+        AI-generated manga recap. What began as amusement at the phrase &ldquo;not
+        in danger of life&rdquo; became a systematic decoding of machine-generated
+        pidgin — revealing predictable failure modes, genre-weighted vocabulary
+        selection, and emergent patterns that illuminate both the AI&rsquo;s limits
+        and the structure of the pipeline that produced it. The discovery process is
+        preserved because <em>how</em> the patterns were identified matters as much
+        as the patterns themselves.
+      </p>
+
+      <h2>Source material</h2>
+      <p>
+        Primary artifact: an AI-generated recap of <em>Reborn as a Space
+        Mercenary</em> (12.5 hours), from a manhwa-recap channel. The hypothesized
+        pipeline — five AIs in series, no human at any interface:
+      </p>
+      <ol>
+        <li>Manga panels &rarr; image-parsing AI (object / scene recognition)</li>
+        <li>Japanese text &rarr; translation AI (OCR + machine translation)</li>
+        <li>Translated text &rarr; an LLM cleanup / formalization pass</li>
+        <li>Cleaned text &rarr; text-to-speech</li>
+        <li>Audio &rarr; caption AI (speech-to-text)</li>
+      </ol>
+      <p>
+        <b>The critical observation:</b> each AI is optimized for a different
+        purpose, and each one&rsquo;s output becomes the next one&rsquo;s degraded
+        input. Nobody is minding the seams.
+      </p>
+
+      <h2>Part 1 — The decoder dictionary</h2>
+      <p>Confirmed mappings, built up by cross-referencing recurrence against scene context:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>AI term</th><th>Actual meaning</th><th>Seen</th><th>Derivation</th></tr></thead>
+        <tbody>
+          <tr><td>Blindage</td><td>Armor / plating</td><td>3+</td><td>French WWI military terminology</td></tr>
+          <tr><td>Condi</td><td>Count (noble title)</td><td>3+</td><td>Truncated Romance language (conte / conde)</td></tr>
+          <tr><td>Prothesis</td><td>Prosthesis</td><td>1</td><td>One letter dropped; confirmed by context (Duke&rsquo;s cybernetic arm)</td></tr>
+          <tr><td>Maculated</td><td>Stained / tainted</td><td>1</td><td>Correct archaic Latin, perfectly deployed</td></tr>
+          <tr><td>Contras</td><td>Cons (pros and cons)</td><td>1</td><td>Latin root kept instead of the English contraction</td></tr>
+          <tr><td>Bright weapon rider</td><td>Knight in shining armor</td><td>1</td><td>Idiom decomposition — each word translated separately</td></tr>
+          <tr><td>The sword&rsquo;s throw</td><td>Sheath</td><td>1</td><td>Unknown derivation, possibly &ldquo;throw&rdquo; as covering</td></tr>
+          <tr><td>Immune hand</td><td>Filthy hand</td><td>1</td><td>Multimodal fusion — visual &ldquo;sword bounced off&rdquo; + text &ldquo;filthy hand&rdquo;</td></tr>
+          <tr><td>Carinched</td><td>Chagrined + pinched</td><td>1</td><td>Vocabulary fusion — an AI-generated portmanteau</td></tr>
+          <tr><td>Prestative</td><td>Attentive / presenting</td><td>1+</td><td>Generated word that merely sounds formal</td></tr>
+          <tr><td>Rendered</td><td>[object missing]</td><td>1</td><td>Terrifyingly incomplete — implies processing without stating the outcome</td></tr>
+          <tr><td>The female logic</td><td>Her reasoning</td><td>1</td><td>Editorial insertion + gendered abstraction</td></tr>
+          <tr><td>Tuned</td><td>Stunned</td><td>1</td><td>Phonetic truncation (st- dropped)</td></tr>
+          <tr><td>Repair</td><td>Fix (as in &ldquo;eyes fixed&rdquo;)</td><td>1</td><td>Polysemy failure — wrong definition selected</td></tr>
+          <tr><td>The High-ro</td><td>Hiro (protagonist)</td><td>many</td><td>Name read as a title with an article</td></tr>
+          <tr><td>The elephant</td><td>Mimi (chibi-art character)</td><td>1</td><td>Image parser saw simplified features and guessed pachyderm</td></tr>
+          <tr><td>Motherboard</td><td>Mothership</td><td>1</td><td>Wrong technical domain — computer vs. naval</td></tr>
+          <tr><td>Data device</td><td>Brooch</td><td>1</td><td>&ldquo;Small important object in sci-fi = technology&rdquo;</td></tr>
+          <tr><td>Creatures</td><td>Maids / servants</td><td>many</td><td>Non-human features + servant role = zoological classification</td></tr>
+          <tr><td>Rider</td><td>Knight</td><td>many</td><td>Etymology kept (ritter = rider), connotation destroyed</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Caption AI variants (stateless phonetic rendering)</h3>
+      <p>The final speech-to-text stage has no memory, so a single name shatters into several spellings:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Correct term</th><th>Caption attempts</th></tr></thead>
+        <tbody>
+          <tr><td>Skidbladnir</td><td>Skid Blitner &rarr; Skidblader &rarr; Skidleneir</td></tr>
+          <tr><td>Darenwald</td><td>Darren Wald (a TTS micropause split the name)</td></tr>
+          <tr><td>Elf</td><td>Elfah &rarr; Alpha</td></tr>
+          <tr><td>Adieu</td><td>&ldquo;A Jews&rdquo; (phonetic disaster)</td></tr>
+          <tr><td>Sacrificing</td><td>Sacrifying (a plausible English pattern, faithfully preserved)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Part 2 — Failure-mode taxonomy</h2>
+      <p>Seven tiers, ordered from comprehensible to unrecoverable. The tier tells you which stage to suspect:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Tier</th><th>What it is</th><th>Example</th><th>Underlying pattern</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Simple</td><td>Comprehensible errors</td><td>&ldquo;stunned&rdquo; &rarr; &ldquo;tuned&rdquo;</td><td>Phonetic truncation, tense slips, trackable swaps</td></tr>
+          <tr><td>2 · Archaic</td><td>Reverse-engineerable substitution</td><td>armor &rarr; blindage</td><td>Reaches for formal / archaic register when context weights suggest nobility or military</td></tr>
+          <tr><td>3 · Fusion</td><td>Concept blending (needs context)</td><td>&ldquo;immune hand,&rdquo; &ldquo;carinched&rdquo;</td><td>Multiple inputs averaged into a chimeric output</td></tr>
+          <tr><td>4 · Domain</td><td>Wrong category</td><td>mothership &rarr; motherboard</td><td>Pulls from a higher-weight domain regardless of actual context</td></tr>
+          <tr><td>5 · Editorial</td><td>The AI has opinions</td><td>&ldquo;the female logic&rdquo;</td><td>Adds evaluative content not present in the source</td></tr>
+          <tr><td>6 · Semantic void</td><td>Grammatical, meaningless</td><td>&ldquo;The attackers were rendered.&rdquo;</td><td>Sentence-shaped objects with the load-bearing meaning absent</td></tr>
+          <tr><td>7 · Asspull land</td><td>No discernible source</td><td>&ldquo;the elephant&rdquo; (chibi Mimi)</td><td>Image parser having a film-studies moment, or outright hallucination</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Part 3 — Pipeline architecture</h2>
+      <p>Five non-communicating AIs, each competent at its own job:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Component</th><th>Optimized for</th><th>Failure mode</th></tr></thead>
+        <tbody>
+          <tr><td>Image parser</td><td>Object identification</td><td>No narrative comprehension; chibi = elephant</td></tr>
+          <tr><td>Translation AI</td><td>Literal accuracy</td><td>No idiom awareness; decomposes set phrases</td></tr>
+          <tr><td>LLM cleanup</td><td>Formal prose</td><td>Over-formalizes; reaches for archaic register</td></tr>
+          <tr><td>TTS</td><td>Pronunciation</td><td>Micropause variation seeds downstream errors</td></tr>
+          <tr><td>Caption AI</td><td>Phonetic plausibility</td><td>Stateless; one name becomes three</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        <b>The key insight: failures emerge at interfaces, not components.</b> Each
+        AI may be competent at its specific task. The catastrophe occurs when one
+        system&rsquo;s output becomes another&rsquo;s input without shared context or
+        error correction. The TTS pronounces &ldquo;Skidbladnir&rdquo; correctly —
+        it knows Norse mythology. The caption AI has never heard the word and writes
+        &ldquo;Skid Blitner.&rdquo; Both are functioning as designed. Together they
+        produce nonsense.
+      </p>
+      <p>
+        <b>The optimization-from-reality principle:</b> the more an AI &ldquo;knows&rdquo;
+        a word, the more likely it is to &ldquo;help&rdquo; by transforming it.
+        Unknown words (fantasy names) pass through intact; common words get
+        processed, associated, and mangled. &ldquo;Darenwald&rdquo; (made-up) is
+        preserved; &ldquo;Count&rdquo; (common) becomes Condi. <em>The AI is most
+        dangerous with the words it recognizes.</em>
+      </p>
+
+      <h2>Part 4 — The genre-weight hypothesis</h2>
+      <p>
+        &ldquo;Blindage&rdquo; recurred only in armor context; &ldquo;condi&rdquo;
+        only for nobility; &ldquo;maculated&rdquo; and &ldquo;contras&rdquo; only in
+        formal social scenes. The hypothesis: the pipeline accumulates context
+        weights from story elements and pulls vocabulary from whatever register
+        matches the perceived genre. <em>Reborn as a Space Mercenary</em> mixes four
+        at once, and each lights up a different cluster:
+      </p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Story element</th><th>Weight activated</th><th>Vocabulary pulled</th></tr></thead>
+        <tbody>
+          <tr><td>Spaceships, tech</td><td>Sci-fi modern</td><td>Motherboard, data device</td></tr>
+          <tr><td>Counts, dukes, duels</td><td>Romance-language nobility</td><td>Condi, Candessa, maculated</td></tr>
+          <tr><td>Fleet battles, armor</td><td>WWI military technical</td><td>Blindage, formations</td></tr>
+          <tr><td>Love confessions</td><td>Contemporary casual</td><td>Girlfriend (from &ldquo;maiden&rdquo;)</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        <b>Bidirectional normalization:</b> the pipeline chases an imagined middle
+        register — elevating anything too plain (&ldquo;armor&rdquo; &rarr;
+        &ldquo;blindage&rdquo;) and modernizing anything too archaic (&ldquo;maiden
+        in love&rdquo; &rarr; &ldquo;passionate girlfriend&rdquo;). That yields a
+        <b>testable prediction:</b> a pure fantasy isekai through the same pipeline
+        should trigger a <em>different</em> archaic cluster (medieval, ecclesiastical),
+        let &ldquo;knight&rdquo; survive with no sci-fi pulling it toward
+        &ldquo;rider,&rdquo; and produce different visual misreadings — while the
+        gender roulette persists, because that&rsquo;s pipeline-level, not
+        genre-level.
+      </p>
+
+      <h2>Part 5 — Worked examples</h2>
+      <p><b>&ldquo;Mei recounts the prothesis with alarm.&rdquo;</b> Combat with a noble wielding a metal-cutting sword. &ldquo;Recounts&rdquo; is the wrong verb; &ldquo;prothesis&rdquo; sounds real; the Duke has a cybernetic arm. Decoded: <em>Mei notices the prosthetic arm with alarm.</em> Lesson: apparent Tier-7 nonsense is often Tier-2 corruption — context is what separates them.</p>
+      <p><b>&ldquo;The duel has been maculated.&rdquo;</b> &ldquo;Maculated&rdquo; is a real word (the opposite of immaculate) and <em>correctly</em> describes a duel tainted by outside interference — nobody has used it since Shakespeare. The pipeline has access to deep vocabulary; deployment is context-weight driven.</p>
+      <p><b>&ldquo;His eyes repair in pure panic.&rdquo;</b> &ldquo;Fix&rdquo; is polysemous — repair vs. become locked. Decoded: <em>his eyes fixed in pure panic.</em> Polysemy without disambiguation produces plausible-but-wrong output.</p>
+      <p><b>&ldquo;A mouth-to-mouth smile.&rdquo;</b> Template &ldquo;[body part] to [body part] smile&rdquo; — the correct idiom is &ldquo;ear to ear.&rdquo; The AI knew the structure and grabbed the wrong slot filler.</p>
+      <p><b>&ldquo;The attackers were quickly subjugated or rendered.&rdquo;</b> &ldquo;Subjugated&rdquo; is a complete thought; &ldquo;rendered&rdquo; is not — rendered <em>into what?</em> The missing object implies processing without outcome, and is accidentally the most chilling line in the video. A grammatically confident sentence with a semantic void at the center.</p>
+
+      <h2>Part 6 — Vocabulary generated in analysis</h2>
+      <p>Terms coined while decoding, offered for circulation:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr><td>Machine pidgin</td><td>The emergent language produced by AI translation pipelines</td></tr>
+          <tr><td>Optimized from reality</td><td>The drift that occurs when systems &ldquo;improve&rdquo; without understanding</td></tr>
+          <tr><td>Rendered</td><td>[verb, terminal] to process without a stated outcome; ominous</td></tr>
+          <tr><td>Genre fingerprint</td><td>The error patterns that identify a story&rsquo;s genre through its mistranslations</td></tr>
+          <tr><td>Stateless phonetic rendering</td><td>Caption-AI behavior: no memory, no consistency, pure sound-to-grapheme</td></tr>
+          <tr><td>Vocabulary fusion</td><td>Portmanteau creation through concept-blending (carinched)</td></tr>
+          <tr><td>Light rectangle</td><td>Window (AI-style household vocabulary)</td></tr>
+          <tr><td>The female logic</td><td>[ironic] the unknowable; that which the AI advises us not to attempt to understand</td></tr>
+          <tr><td>Not giving blindage</td><td>[phrase] said of a position that is indefensible</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Part 7 — Methodology</h2>
+      <p>How the decoding actually ran, step by step:</p>
+      <ol>
+        <li><b>Notice the anomaly</b> — &ldquo;that&rsquo;s a weird word.&rdquo;</li>
+        <li><b>Form a hypothesis</b> — &ldquo;could this be [X]?&rdquo;</li>
+        <li><b>Request context</b> — what was happening in the scene?</li>
+        <li><b>Cross-reference</b> — does the proposed meaning fit?</li>
+        <li><b>Watch for recurrence</b> — one instance is a possible error; three is a vocabulary entry.</li>
+        <li><b>Build the decoder</b> — add the confirmed mapping to the dictionary.</li>
+        <li><b>Test predictively</b> — does knowing &ldquo;blindage = armor&rdquo; help parse the next instance?</li>
+      </ol>
+      <p>
+        The pattern-recognition (across 10+ hours of exposure), the scene context,
+        and the quality control (&ldquo;that doesn&rsquo;t match what I saw&rdquo;)
+        were mine; the archaic-vocabulary identification, cross-language reference,
+        and systematic documentation came from working the problem in dialogue with
+        an LLM. The same take-the-clock-apart impulse behind &ldquo;why does this
+        <em>institution</em> drift?&rdquo; applied to &ldquo;why does the AI say
+        <em>blindage</em>? What&rsquo;s the mechanism?&rdquo;
+      </p>
+
+      <h2>Part 8 — Future research</h2>
+      <p>The analysis is a first pass on a live investigation. Planned comparisons and open questions:</p>
+      <ul>
+        <li>Run a fantasy isekai, a romance manga, and a modern slice-of-life through the same channel — different genre weights, different visual elements to misparse, minimal archaic triggers — to test whether vocabulary clustering is genre-specific while gender roulette stays pipeline-universal.</li>
+        <li>Does the pipeline drift over a long video, or is each segment processed fresh?</li>
+        <li>How many archaic vocabulary clusters are waiting to be triggered?</li>
+        <li>What happens when Gen-Z slang in the training corpus collides with the nobility register?</li>
+      </ul>
+
+      <h2>Appendix — the complete sentence</h2>
+      <p>
+        The demonstration that the decoder is complete, not just a catalog of jokes:
+        a sentence that was pure noise at the top of this page is now fully
+        parseable. If you&rsquo;ve read the dictionary, you can read this.
+      </p>
+      <div class="callout">
+        <p style="color:var(--ink)">
+          &ldquo;The condi&rsquo;s blindage was maculated when the High-ro, acting as
+          her rider and bright weapon rider, rendered the attackers with his immune
+          hand while Mei recounted the prothesis with alarm, and one of the creatures
+          prestatively offered him the sword&rsquo;s throw as his eyes repaired in
+          recognition of the female logic.&rdquo;
+        </p>
+      </div>
+      <p>
+        <b>Translation:</b> The Count&rsquo;s armor was stained when Hiro, acting as
+        her protector and knight in shining armor, [processed] the attackers with his
+        [insulted] hand while Mei noticed the prosthetic arm with alarm, and one of
+        the maids attentively offered him the sheath as his eyes fixed in recognition
+        of her reasoning.
+      </p>
+      <p>You are now fluent in machine pidgin.</p>
+
+    </div>
+
+    <hr class="rule">
+    <p><a href="/studies/">&larr; All studies</a></p>
+  </main>
+
+  <footer class="site-foot"><div class="wrap"><span>Joshua Coleman</span><span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span></div></footer>
+</body>
+</html>

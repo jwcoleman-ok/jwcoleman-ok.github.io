@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VOID — Joshua Coleman</title>
+  <meta name="description" content="An authoring system for simulation games — Godot editor tooling and an architecture that let a whole living world be built as data instead of code.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">colemanok<span class="dot">.</span>com</a>
+      <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/tradesniper/">TradeSniper</a><a href="/projects/" aria-current="page">Projects</a><a href="/studies/">Studies</a><a href="/about/">About</a></nav>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============
+       FRAMING (chosen 2026-07-15): the AUTHORING TOOLS are the project; the game
+       is a showpiece for the tools, not the deliverable. Honest built-vs-designed:
+         BUILT & RUNS — compiled C++ GDExtension, 5 editor plugins, graph primitive
+           as a live Godot resource (builds AStar2D). ~5,300 lines C++, ~1,360 GDScript.
+         DESIGNED, NOT BUILT — the runtime that executes the substrate (graph/mesh
+           query engine, NPC sim, needs/mood, gossip) and the entire ML layer (empty dirs).
+       Lead with the graph substrate + nine-primitive theses; voxel thesis dropped.
+       IP: verified clean — no void_signal / TradeSniper contamination in the corpus.
+       Source: void/concepts/Unified_Substrate_Architecture.md, void/primitives.md,
+         void/CONCEPT.md, void/ml_principles.md, void/module_registry.md,
+         void/gdextension_capabilities.md. -->
+  <main class="wrap reveal">
+
+    <p class="eyebrow">Project · Godot authoring system · Systems architecture</p>
+    <h1>VOID</h1>
+    <p class="lede">
+      VOID is an authoring system for simulation games — the tools and the
+      architecture that let a whole living world be built as <em>data</em> instead
+      of code. The bet behind it: most engines are a pile of separate subsystems
+      glued together, and the glue is where the bugs and the labor live. So VOID
+      collapses them — every subsystem is one graph queried differently, every
+      behavior a chain of nine verbs. The editor tools that author against that
+      architecture are built and run in Godot today; the game on top is the demo,
+      not the product.
+    </p>
+
+    <p class="tags">
+      <span class="tag">Systems architecture</span>
+      <span class="tag">Godot / C++</span>
+      <span class="tag">Authoring tools</span>
+      <span class="tag">Design around limits</span>
+    </p>
+
+    <div class="prose">
+
+      <h2>The bet: one graph, nine verbs</h2>
+      <p>
+        What looks like many systems — NPC behavior, reputation, economy, quests,
+        factions, ecology — is one <b>typed weighted graph</b> queried differently.
+        The subsystems are views of the substrate, not separate systems: the engine
+        runs one query machinery (graph traversal with weight composition) and
+        presents its output through many interfaces. Fewer code paths, fewer
+        integration bugs, and — the actual point — content that is authored, not
+        coded.
+      </p>
+      <p>
+        Behavior gets the same reduction. Every action — cooking, combat, prayer,
+        mining, dying — is a chain of <b>nine atomic verbs</b> (<code>go_to</code>,
+        <code>do_work</code>, <code>choose</code>, <code>interact</code>, and five
+        more). One verb, <code>do_work</code>, carries most of the weight through a
+        requirement/effect system. Chains are data loaded at runtime; the only
+        compiled logic is the scheduler. <em>New content is a new chain, not new
+        code.</em> The same instinct sits under the world model too:
+        <b>agency is substrate access</b> — an NPC&rsquo;s identity is which slice
+        of the graph it can reach, so a hermit&rsquo;s worldview is thin because its
+        neighborhood is small, and a dragon&rsquo;s power is that its neighborhood
+        is larger than any human&rsquo;s.
+      </p>
+
+      <h2>What&rsquo;s built: the tools are the product</h2>
+      <p>
+        The authoring layer is a compiled <b>C++ GDExtension</b> (~5,300 lines) —
+        real Godot editor tooling, not a script pretending to be a plugin:
+      </p>
+      <ul>
+        <li>a <b>dialogue-graph editor</b> and a <b>behavior-chain graph editor</b> —
+          the nine-verb chains, built visually;</li>
+        <li>an <b>object builder</b> with a 3D viewport and a parts catalog;</li>
+        <li>a <b>vector painter</b> and a <b>manga-page canvas</b>;</li>
+        <li>the graph primitive itself, reified as a live Godot resource that builds
+          its own pathfinding (<code>AStar2D</code>) from the authored nodes and
+          edges.</li>
+      </ul>
+      <p>
+        This is the least-fakeable part of the project. A compiled extension with
+        working editor plugins — custom resource types, viewport input forwarding,
+        graph views — is a different tier of work from gameplay scripting, and it is
+        the tier that matters here, because <b>the tools are the deliverable.</b>
+        Everything else is what the tools are <em>for</em>. That discipline shows up
+        in the engine docs too: rather than assume what the extension layer can do,
+        I mapped its hard ceiling and verified it against <code>godot-cpp-4.3</code>.
+      </p>
+
+      <h2>Authoring by demonstration</h2>
+      <p>
+        One design document is mostly an argument <em>against</em> using machine
+        learning. The principle: in a game, ML is almost never a capability you
+        couldn&rsquo;t write by hand — it&rsquo;s a <b>labor transfer</b>. It
+        converts authoring from <em>specification</em> (write the rule — requires
+        understanding it) to <em>demonstration</em> (provide examples — requires
+        only recognizing what you want). &ldquo;ORK by demonstration.&rdquo; The
+        guard against overreach is a self-test: <em>to make the training data, would
+        I just apply a rule I already know?</em> If yes, write the rule. ML earns
+        its place only where behavior is tacit — demonstrable but not writable — and
+        even then as a tiny CPU-grade net kept honest against a plain-interpolation
+        baseline.
+      </p>
+      <p>
+        This is how I think about ML in the engine, not something it ships. Which is
+        the point worth making: knowing when <em>not</em> to reach for a model is the
+        harder half of the skill.
+      </p>
+
+      <div class="note">
+        <b>Designed, not built</b> — specified in depth across the corpus, listed
+        here as roadmap, not capability:
+        <ul>
+          <li>the <b>runtime that executes the substrate</b> — the graph/mesh query
+            engine, NPC simulation, needs and mood, gossip propagation — designed
+            across dozens of documents, not yet in the compiled module;</li>
+          <li>the <b>ML layer</b> — trainers, weights, inference — currently empty
+            directories behind the doctrine above;</li>
+          <li>the <b>game as showpiece</b> — the eventual demo that runs authored
+            content live and gives the tools something to show off.</li>
+        </ul>
+        The next milestone is the substrate actually simulating what the tools
+        author. Until then this is honestly an authoring system and an architecture,
+        not a playable world — and the authoring system is the part I set out to
+        build.
+      </div>
+
+      <h2>Status &amp; access</h2>
+      <p>
+        A personal, in-development project. The architecture is documented at
+        length, and the authoring layer is built as a compiled Godot editor
+        extension.
+      </p>
+
+    </div>
+
+    <hr class="rule">
+    <p><a href="/projects/">&larr; All projects</a></p>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>Joshua Coleman</span>
+      <span><a href="mailto:josh@colemanok.com">josh@colemanok.com</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
